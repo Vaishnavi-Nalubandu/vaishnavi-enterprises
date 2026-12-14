@@ -16,11 +16,15 @@ app.use(express.static(path.join(__dirname, "frontend")));
 // ===== DATABASE CONNECTION =====
 // Uses environment variables so credentials are NOT hardcoded
 const db = mysql.createConnection({
-    host: process.env.DB_HOST || "localhost",
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME || "vaishnavi_enterprises",
-    port: process.env.DB_PORT || 3306
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    port: Number(process.env.DB_PORT || 4000),
+    ssl: {
+        minVersion: "TLSv1.2",
+        rejectUnauthorized: true
+    }
 });
 
 db.connect((err) => {
@@ -80,7 +84,7 @@ function createTables() {
         else console.log("Enquiries table ready");
     });
 
-    // Orders table
+    // Orders table (no foreign key to avoid ID mismatch issues)
     db.query(`
         CREATE TABLE IF NOT EXISTS orders (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -88,8 +92,7 @@ function createTables() {
             quantity INT,
             customer_name VARCHAR(100),
             phone VARCHAR(20),
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     `, (err) => {
         if (err) console.error("Orders table error:", err.message);
