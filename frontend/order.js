@@ -8,7 +8,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const username = localStorage.getItem("username");
 
   if (!username) {
-    // User is not signed in — show alert and redirect to home
     alert("Please sign in first to place an order. If you don't have an account, please sign up.");
     window.location.href = "index.html";
     return;
@@ -20,15 +19,39 @@ document.addEventListener("DOMContentLoaded", () => {
     nameField.value = username;
   }
 
-  // Pre-select product from URL parameter (e.g. ?product=2)
+  // ===== LOAD PRODUCTS FROM DATABASE =====
+  const productSelect = document.getElementById("product_id");
   const urlParams = new URLSearchParams(window.location.search);
   const productParam = urlParams.get("product");
-  if (productParam) {
-    const productSelect = document.getElementById("product_id");
-    if (productSelect) {
-      productSelect.value = productParam;
-    }
-  }
+
+  fetch(`${API_BASE}/products`)
+    .then(res => res.json())
+    .then(products => {
+      productSelect.innerHTML = '<option value="" disabled selected>Select Product</option>';
+      products.forEach(p => {
+        const option = document.createElement("option");
+        option.value = p.id;
+        option.textContent = `${p.name} (${p.size}) - Rs.${Math.round(p.price)} per pack`;
+        productSelect.appendChild(option);
+      });
+
+      // Pre-select product from URL parameter
+      if (productParam) {
+        productSelect.value = productParam;
+      }
+    })
+    .catch(err => {
+      console.error("Failed to load products:", err);
+      productSelect.innerHTML = `
+        <option value="" disabled selected>Select Product</option>
+        <option value="1">Big Round Leaf Plate</option>
+        <option value="2">Small Round Leaf Plate</option>
+        <option value="3">Bowl Leaf Plate</option>
+      `;
+      if (productParam) {
+        productSelect.value = productParam;
+      }
+    });
 
   // ===== ORDER FORM SUBMISSION =====
   const form = document.getElementById("orderForm");
@@ -67,7 +90,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = await response.json();
 
       if (response.ok && data.success) {
-        // Hide form, show success message
         form.style.display = "none";
         document.getElementById("order-success").style.display = "block";
       } else {

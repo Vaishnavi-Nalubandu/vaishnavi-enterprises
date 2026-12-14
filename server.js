@@ -112,9 +112,9 @@ function seedProducts() {
         if (result[0].count === 0) {
             db.query(`
                 INSERT INTO products (name, size, price, stock) VALUES
-                ('Leaf Plate', 'Large', 250.00, 50),
-                ('Leaf Plate', 'Medium', 180.00, 40),
-                ('Leaf Plate', 'Small', 120.00, 30)
+                ('Buffet Leaf Plates', 'Pack', 120.00, 50),
+                ('Tiffin Leaf Plates', 'Pack', 80.00, 40),
+                ('Bowl Leaf Plate', 'Pack', 60.00, 30)
             `, (err) => {
                 if (err) console.error(err);
                 else console.log("Sample products inserted");
